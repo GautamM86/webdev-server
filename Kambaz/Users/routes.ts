@@ -1,8 +1,8 @@
 import UsersDao from "./dao";
 import EnrollmentsDao from "../Enrollments/dao";
-export default function UserRoutes(app, db) {
+export default function UserRoutes(app) {
   const dao = UsersDao();
-  const enrollmentsDao = EnrollmentsDao(db);
+  const enrollmentsDao = EnrollmentsDao();
   const signup = async (req, res) => {
     const existing = await dao.findUserByUsername(req.body.username);
     if (existing) {
@@ -74,15 +74,13 @@ export default function UserRoutes(app, db) {
     res.json(status);
   };
   const findUsersForCourse = async (req, res) => {
-    const userIds = db.enrollments
-      .filter((enrollment) => enrollment.course === req.params.cid)
-      .map((enrollment) => enrollment.user);
-    const users = await dao.findUsersByIds(userIds);
+    const { cid } = req.params;
+    const users = await enrollmentsDao.findUsersForCourse(cid);
     res.json(users);
   };
   const createUserForCourse = async (req, res) => {
     const newUser = await dao.createUser(req.body);
-    enrollmentsDao.enrollUserInCourse(newUser._id, req.params.cid);
+    await enrollmentsDao.enrollUserInCourse(newUser._id, req.params.cid);
     res.json(newUser);
   };
   app.post("/api/users/signup", signup);
