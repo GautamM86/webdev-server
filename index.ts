@@ -39,7 +39,7 @@ app.use(session(sessionOptions));
 app.use(express.json());
 UserRoutes(app);
 CourseRoutes(app);
-ModuleRoutes(app, db);
+ModuleRoutes(app);
 AssignmentRoutes(app, db);
 EnrollmentRoutes(app);
 Lab5(app);
